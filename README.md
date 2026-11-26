@@ -7,7 +7,7 @@
 
 ```bash
 docker run -ti --privileged -v ll-builder-cache:/home/builder \
-  registry.cn-hangzhou.aliyuncs.com/linyaps/builder:1.13.8_amd64
+  registry.cn-hangzhou.aliyuncs.com/linyaps/builder:1.14.3_amd64
 ```
 
 ## rootless（普通用户 + podman）
@@ -39,7 +39,7 @@ podman run --rm -ti --privileged \
   --userns=keep-id:uid=1000,gid=1000 \
   -v "$PWD":/project -w /project \
   -v ll-builder-cache:/home/builder \
-  registry.cn-hangzhou.aliyuncs.com/linyaps/builder:1.13.8_loong64
+  registry.cn-hangzhou.aliyuncs.com/linyaps/builder:1.14.3_loong64
 ```
 
 要点：
@@ -87,17 +87,19 @@ docker / podman 默认给容器设 `no_new_privs=1`。镜像里的 `newuidmap` �
 除了基础的镜像，还提供了包含 jenkins agent 和 multica runtime（内置 codex）的镜像，可自行选用
 
 ```txt
-registry.cn-hangzhou.aliyuncs.com/linyaps/builder:1.13.8_amd64
-registry.cn-hangzhou.aliyuncs.com/linyaps/builder:1.13.8_amd64_jenkins
-registry.cn-hangzhou.aliyuncs.com/linyaps/builder:1.13.8_amd64_multica
+registry.cn-hangzhou.aliyuncs.com/linyaps/builder:1.14.3_amd64
+registry.cn-hangzhou.aliyuncs.com/linyaps/builder:1.14.3_amd64_jenkins
+registry.cn-hangzhou.aliyuncs.com/linyaps/builder:1.14.3_amd64_multica
 
-registry.cn-hangzhou.aliyuncs.com/linyaps/builder:1.13.8_arm64
-registry.cn-hangzhou.aliyuncs.com/linyaps/builder:1.13.8_arm64_jenkins
-registry.cn-hangzhou.aliyuncs.com/linyaps/builder:1.13.8_arm64_multica
+registry.cn-hangzhou.aliyuncs.com/linyaps/builder:1.14.3_arm64
+registry.cn-hangzhou.aliyuncs.com/linyaps/builder:1.14.3_arm64_jenkins
+registry.cn-hangzhou.aliyuncs.com/linyaps/builder:1.14.3_arm64_multica
 
-registry.cn-hangzhou.aliyuncs.com/linyaps/builder:1.13.8_loong64
-registry.cn-hangzhou.aliyuncs.com/linyaps/builder:1.13.8_loong64_jenkins
+registry.cn-hangzhou.aliyuncs.com/linyaps/builder:1.14.3_loong64
+registry.cn-hangzhou.aliyuncs.com/linyaps/builder:1.14.3_loong64_jenkins
 ```
+
+以上是仓库里已发布的最新一批镜像。`Dockerfile` 当前固定的 linglong 版本是 `1.14.4-1`，按下面的步骤重新构建并推送后会得到对应的 `1.14.4_*` tag，届时把本节版本号替换掉即可。
 
 ## 构建镜像
 
@@ -131,7 +133,7 @@ registry.cn-hangzhou.aliyuncs.com/linyaps/builder:1.13.8_loong64_jenkins
 podman run -d --name builder --privileged \
   --userns=keep-id:uid=1000,gid=1000 \
   -v builder-home:/home/builder \
-  registry.cn-hangzhou.aliyuncs.com/linyaps/builder:1.13.8_amd64_jenkins \
+  registry.cn-hangzhou.aliyuncs.com/linyaps/builder:1.14.3_amd64_jenkins \
   java -jar /agent.jar -url https://jenkins.linyaps.org.cn/ -secret xxx -name "builder-amd64" -webSocket -workDir "./jenkins-agent"
 ```
 
