@@ -13,7 +13,7 @@
 #   # jenkins / multica 变体：加 --target jenkins 或 --target multica
 #   # 多架构：多架构构建时 TARGETARCH 由 buildx 注入，podman 下手动传 --build-arg TARGETARCH=arm64
 #
-# 版本号写进 TAG：<linglong 版本>_<arch>，例如 1.13.8_loong64。
+# linglong 版本在下面的 ARG LINGLONG_VERSION 写死；镜像 TAG 形如 <版本>_<arch>，例如 1.14.4_loong64。
 
 # 默认走公网：docker hub 用毫秒镜像（docker.1ms.run），debian 源用中科大。
 # 内网环境可以用 --build-arg 换回私有 registry / 内网源。
@@ -21,8 +21,14 @@ ARG BASE_IMAGE=docker.1ms.run/library/debian:trixie
 # debian apt 源，默认中科大
 ARG DEBIAN_MIRROR=mirrors.ustc.edu.cn
 
+# linglong 版本写死：取 OBS 源 ci.deepin.com/repo/obs/linglong:/CI:/release/Debian_13
+# 里的 apt 包版本（带 debian 修订号，如 1.14.4-1）。升级时只改这一行。
+# 注意：OBS 源只保留最新版，改成旧版本号会装不到（404），所以升级要跟着源走。
+ARG LINGLONG_VERSION=1.14.4-1
+
 FROM ${BASE_IMAGE} AS base
 ARG DEBIAN_MIRROR
+ARG LINGLONG_VERSION
 
 # 基础镜像默认走 deb.debian.org，这里换成指定镜像站
 # （原来这里还有一条 ADD .../InRelease 做"预取探测"，但 Go 的默认 UA 会被部分镜像站 403，
@@ -36,8 +42,12 @@ RUN echo "deb [trusted=yes] https://ci.deepin.com/repo/obs/linglong:/CI:/release
       > /etc/apt/sources.list.d/linglong.list
 
 # wget 是 linglong-builder 的运行期依赖，装在同一层里避免重复 update
+# linglong 的版本号写死，避免源里发新版后镜像内容跟 TAG 对不上
 RUN apt-get update \
- && apt-get install -y --no-install-recommends linglong-bin linglong-builder wget \
+ && apt-get install -y --no-install-recommends \
+      "linglong-bin=${LINGLONG_VERSION}" \
+      "linglong-builder=${LINGLONG_VERSION}" \
+      wget \
  && apt-get clean \
  && rm -rf /var/lib/apt/lists/*
 

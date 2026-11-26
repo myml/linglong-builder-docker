@@ -101,25 +101,27 @@ registry.cn-hangzhou.aliyuncs.com/linyaps/builder:1.13.8_loong64_jenkins
 
 ## 构建镜像
 
-仓库根目录的 `Dockerfile` 是多架构统一入口，架构差异全部通过 `--build-arg` 表达（`BASE_IMAGE` / `DEBIAN_CODENAME`），不再维护三份重复的 Dockerfile。用脚本构建：
+仓库根目录的 `Dockerfile` 是多架构统一入口，架构差异全部通过 `--build-arg` 表达（`BASE_IMAGE` / `DEBIAN_MIRROR`），不再维护三份重复的 Dockerfile。**linglong 的版本写死在 `Dockerfile` 顶部的 `ARG LINGLONG_VERSION`**（当前 `1.14.4-1`），升级时只改这一行重新构建即可。用脚本构建：
 
 ```bash
-./scripts/build.sh amd64 1.13.8                  # base + jenkins + multica 三个变体
-./scripts/build.sh loong64 1.13.8 --variant base # 只构建 base
-./scripts/build.sh arm64 1.13.8 --push           # 构建完推送
+./scripts/build.sh amd64                  # base + jenkins + multica 三个变体
+./scripts/build.sh loong64 --variant base # 只构建 base
+./scripts/build.sh arm64 --push           # 构建完推送
 ```
+
+脚本的版本号默认取自 `Dockerfile`，也可以临时指定（apt 包版本，带 debian 修订号）：`./scripts/build.sh amd64 1.14.4-1`。镜像 TAG 用去掉修订号的版本，例如 `1.14.4_amd64`、`1.14.4_amd64_jenkins`，保证 TAG 和镜像里实际的 linglong 版本对得上。
 
 构建完用 smoke 脚本验证一下（在容器里跑一次最小构建，覆盖 uid 映射、fuse、内层沙箱、`buildext.apt`）：
 
 ```bash
-./scripts/smoke.sh registry.cn-hangzhou.aliyuncs.com/linyaps/builder:1.13.8_amd64
+./scripts/smoke.sh registry.cn-hangzhou.aliyuncs.com/linyaps/builder:1.14.4_amd64
 ```
 
 > 默认全部走公网源，不需要内网环境：
 > - base 镜像：amd64 / arm64 用 `docker.1ms.run/library/debian:trixie`（毫秒镜像代理 docker hub），loong64 用 `ghcr.1ms.run/loong64/debian:sid`（龙芯移植版）
 > - debian apt 源：`mirrors.ustc.edu.cn`（中科大）
 >
-> 内网环境可以用 `--build-arg BASE_IMAGE=... --build-arg DEBIAN_MIRROR=... ` 换回私有源，`scripts/build.sh` 里对应改 `base` / `codename` 变量即可。
+> 内网环境可以用 `--build-arg BASE_IMAGE=... --build-arg DEBIAN_MIRROR=... ` 换回私有源，`scripts/build.sh` 里对应改 `base` 变量即可。
 
 ## jenkins 使用案例
 
